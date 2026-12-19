@@ -33,6 +33,7 @@ LOC_CACHE_PATH = os.path.join(ROOT, "loc_cache.json")
 
 WEEKS_SHOWN = 12
 TOP_LANGS = 5
+EXCLUDED_LANGS = {"Jupyter Notebook"}  # notebook JSON/output dwarfs real code
 FONT = "'JetBrains Mono', monospace"
 
 
@@ -109,6 +110,8 @@ def fetch_profile() -> dict:
         if repo["isFork"]:
             continue
         for edge in repo["languages"]["edges"]:
+            if edge["node"]["name"] in EXCLUDED_LANGS:
+                continue
             entry = langs.setdefault(
                 edge["node"]["name"], {"bytes": 0, "color": edge["node"]["color"]}
             )
