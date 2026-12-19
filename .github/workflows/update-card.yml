@@ -2,13 +2,18 @@ name: Update GitHub Profile Card
 
 on:
   schedule:
-    - cron: '0 0 * * *'   # daily at 00:00 UTC
+    - cron: '17 6 * * *'    # daily at 06:17 UTC (off-peak, so runs start on time)
   workflow_dispatch:        # manual trigger
   push:
     branches: [main]
+    paths-ignore: [card.svg, loc_cache.json]
 
 permissions:
   contents: write
+
+concurrency:
+  group: update-card
+  cancel-in-progress: false
 
 jobs:
   update-card:
@@ -18,28 +23,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install dependencies
-        run: pip install requests python-dateutil
-
-      - name: Run update_card.py
+      - name: Render card.svg from card.template.svg
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: ${{ github.repository_owner }}
-        run: python update_card.py
+        run: python3 update_card.py
 
-      - name: Commit and push card.svg if changed
+      # The "Updated" timestamp changes every run, so this commits daily.
+      # That daily commit also stops GitHub from disabling the schedule
+      # after 60 days without repository activity.
+      - name: Commit and push
         run: |
           git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add card.svg
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add card.svg loc_cache.json
           if git diff --cached --quiet; then
-            echo "No changes to card.svg — skipping commit."
+            echo "No changes — skipping commit."
           else
             git commit -m "chore: update profile card [skip ci]"
+            git pull --rebase
             git push
           fi
