@@ -97,7 +97,7 @@
   <text x="20" y="194" font-family="'JetBrains Mono', monospace" font-size="12">
     <tspan fill="#58a6ff" font-weight="bold">OS</tspan>
     <tspan fill="#8b949e">: </tspan>
-    <tspan fill="#e6edf3">macOS / Debian</tspan>
+    <tspan fill="#e6edf3">macOS / Omarchy</tspan>
   </text>
   <text x="20" y="212" font-family="'JetBrains Mono', monospace" font-size="12">
     <tspan fill="#58a6ff" font-weight="bold">Host</tspan>
